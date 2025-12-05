@@ -1,11 +1,10 @@
 import { getDefaultConfig } from '@rainbow-me/rainbowkit';
 import { sepolia } from 'wagmi/chains';
-
-const projectId = import.meta.env.VITE_WALLET_CONNECT_PROJECT_ID || 'YOUR_PROJECT_ID';
+import { WALLET_CONNECT_PROJECT_ID } from './lib/config';
 
 export const config = getDefaultConfig({
   appName: 'Lime Eth Fetcher',
-  projectId,
+  projectId: WALLET_CONNECT_PROJECT_ID,
   chains: [sepolia],
   ssr: false,
 });

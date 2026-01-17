@@ -1,45 +1,54 @@
-import { ConnectButton } from '@rainbow-me/rainbowkit';
-import { useAccount } from 'wagmi';
-import { getAuthStatus } from './lib/auth-api';
-import { useQuery } from '@tanstack/react-query';
-import { QUERY_KEYS } from './lib/config';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Search, Package, History, Database } from 'lucide-react';
+import { Header } from '@/components/Header';
+import { SearchTab } from '@/components/tabs/SearchTab';
+import { MyHistoryTab } from '@/components/tabs/MyHistoryTab';
+import { AllTransactionsTab } from '@/components/tabs/AllTransactionsTab';
+import { RlpDecoderTab } from '@/components/tabs/RlpDecoderTab';
 
 function App() {
-  const { address, isConnected } = useAccount();
-  
-  const { data: authStatus, isLoading } = useQuery({
-    queryKey: QUERY_KEYS.AUTH_STATUS,
-    queryFn: getAuthStatus,
-    enabled: isConnected,
-  });
-
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground gap-6 p-4">
-      <h1 className="text-3xl font-bold">Lime Eth Fetcher</h1>
-      <ConnectButton />
+    <div className="min-h-screen bg-background">
+      <Header />
       
-      {isConnected && (
-        <div className="mt-4 p-4 border rounded-lg min-w-[300px]">
-          <p className="text-sm mb-2">
-            <strong>Wallet:</strong> 
-            <span className="ml-2 font-mono text-xs">{address}</span>
-          </p>
-          <p className="text-sm">
-            <strong>Auth Status:</strong>{' '}
-            {isLoading ? (
-              <span className="text-muted-foreground">Loading...</span>
-            ) : authStatus?.authenticated ? (
-              <span className="text-green-500">Authenticated</span>
-            ) : (
-              <span className="text-yellow-500">Not Authenticated</span>
-            )}
-          </p>
-        </div>
-      )}
-      
-      <p className="text-sm text-muted-foreground mt-4 text-center">
-        Connect your wallet and sign in with Ethereum
-      </p>
+      <main className="container mx-auto px-4 py-8">
+        <Tabs defaultValue="search" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="search">
+              <Search className="size-4 mr-2" />
+              Search
+            </TabsTrigger>
+            <TabsTrigger value="my">
+              <History className="size-4 mr-2" />
+              My History
+            </TabsTrigger>
+            <TabsTrigger value="all">
+              <Database className="size-4 mr-2" />
+              All Transactions
+            </TabsTrigger>
+            <TabsTrigger value="rlp">
+              <Package className="size-4 mr-2" />
+              RLP Decoder
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="search">
+            <SearchTab />
+          </TabsContent>
+
+          <TabsContent value="my">
+            <MyHistoryTab />
+          </TabsContent>
+
+          <TabsContent value="all">
+            <AllTransactionsTab />
+          </TabsContent>
+
+          <TabsContent value="rlp">
+            <RlpDecoderTab />
+          </TabsContent>
+        </Tabs>
+      </main>
     </div>
   );
 }

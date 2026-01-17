@@ -12,11 +12,21 @@ export const API_CONFIG = {
       LOGOUT: `${getApiBaseUrl()}/auth/logout`,
       REFRESH: `${getApiBaseUrl()}/auth/refresh`,
     },
+    LIME: {
+      ETH: `${getApiBaseUrl()}/lime/eth`,
+      RLP: (rlphex: string) => `${getApiBaseUrl()}/lime/eth/${rlphex}`,
+      MY: `${getApiBaseUrl()}/lime/my`,
+      ALL: `${getApiBaseUrl()}/lime/all`,
+    },
   },
 } as const;
 
 export const QUERY_KEYS = {
   AUTH_STATUS: ['authStatus'] as const,
+  TRANSACTIONS: (hashes?: string[]) => ['transactions', hashes] as const,
+  MY_TRANSACTIONS: ['myTransactions'] as const,
+  ALL_TRANSACTIONS: ['allTransactions'] as const,
+  RLP_TRANSACTIONS: (rlp?: string) => ['rlpTransactions', rlp] as const,
 } as const;
 
 export const WALLET_CONNECT_PROJECT_ID = 

@@ -41,5 +41,6 @@ export const createSiweAdapter = (queryClient: QueryClient) => createAuthenticat
   signOut: async () => {
     await signOut();
     await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.AUTH_STATUS });
+    await queryClient.removeQueries({ queryKey: QUERY_KEYS.MY_TRANSACTIONS });
   },
 });

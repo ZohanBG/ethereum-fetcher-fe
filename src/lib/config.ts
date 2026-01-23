@@ -24,9 +24,14 @@ export const API_CONFIG = {
 export const QUERY_KEYS = {
   AUTH_STATUS: ['authStatus'] as const,
   TRANSACTIONS: (hashes?: string[]) => ['transactions', hashes] as const,
-  MY_TRANSACTIONS: ['myTransactions'] as const,
-  ALL_TRANSACTIONS: ['allTransactions'] as const,
+  MY_TRANSACTIONS: (page: number) => ['myTransactions', page] as const,
+  ALL_TRANSACTIONS: (page: number) => ['allTransactions', page] as const,
   RLP_TRANSACTIONS: (rlp?: string) => ['rlpTransactions', rlp] as const,
+} as const;
+
+export const PAGINATION_DEFAULTS = {
+  PAGE: 1,
+  LIMIT: 20,
 } as const;
 
 export const WALLET_CONNECT_PROJECT_ID = 

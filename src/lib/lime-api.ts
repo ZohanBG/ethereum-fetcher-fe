@@ -1,5 +1,5 @@
 import { apiFetch } from './api-client';
-import { API_CONFIG } from './config';
+import { API_CONFIG, PAGINATION_DEFAULTS } from './config';
 
 export interface Transaction {
   transactionHash: string;
@@ -14,10 +14,24 @@ export interface Transaction {
   value: string;
 }
 
+export interface PaginationInfo {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  pagination: PaginationInfo;
+}
+
 export const getTransactionsByHashes = async (hashes: string[]): Promise<Transaction[]> => {
   const params = new URLSearchParams();
   hashes.forEach(hash => params.append('transactionHashes', hash));
-  
+
   const res = await apiFetch(`${API_CONFIG.ENDPOINTS.LIME.ETH}?${params.toString()}`);
   if (!res.ok) {
     throw new Error(`Failed to fetch transactions: ${res.status}`);
@@ -35,20 +49,34 @@ export const getTransactionsByRlp = async (rlphex: string): Promise<Transaction[
   return data.transactions;
 };
 
-export const getMyTransactions = async (): Promise<Transaction[]> => {
-  const res = await apiFetch(API_CONFIG.ENDPOINTS.LIME.MY);
+export const getMyTransactions = async (
+  page: number = PAGINATION_DEFAULTS.PAGE,
+  limit: number = PAGINATION_DEFAULTS.LIMIT
+): Promise<PaginatedResponse<Transaction>> => {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString(),
+  });
+
+  const res = await apiFetch(`${API_CONFIG.ENDPOINTS.LIME.MY}?${params.toString()}`);
   if (!res.ok) {
     throw new Error(`Failed to fetch my transactions: ${res.status}`);
   }
-  const data = await res.json();
-  return data.transactions;
+  return res.json();
 };
 
-export const getAllTransactions = async (): Promise<Transaction[]> => {
-  const res = await apiFetch(API_CONFIG.ENDPOINTS.LIME.ALL);
+export const getAllTransactions = async (
+  page: number = PAGINATION_DEFAULTS.PAGE,
+  limit: number = PAGINATION_DEFAULTS.LIMIT
+): Promise<PaginatedResponse<Transaction>> => {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString(),
+  });
+
+  const res = await apiFetch(`${API_CONFIG.ENDPOINTS.LIME.ALL}?${params.toString()}`);
   if (!res.ok) {
     throw new Error(`Failed to fetch all transactions: ${res.status}`);
   }
-  const data = await res.json();
-  return data.transactions;
+  return res.json();
 };

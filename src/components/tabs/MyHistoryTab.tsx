@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { RefreshCw, AlertCircle } from 'lucide-react';
@@ -9,21 +10,28 @@ import { getAuthStatus } from '@/lib/auth-api';
 import { TransactionGrid } from '@/components/TransactionGrid';
 import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { ErrorAlert } from '@/components/ErrorAlert';
+import { Pagination } from '@/components/Pagination';
 
 export function MyHistoryTab() {
+  const [page, setPage] = useState(1);
+
   const { data: authStatus } = useQuery({
     queryKey: QUERY_KEYS.AUTH_STATUS,
     queryFn: getAuthStatus,
   });
 
-  const { data: myTransactions, isLoading, error, refetch } = useQuery({
-    queryKey: QUERY_KEYS.MY_TRANSACTIONS,
-    queryFn: getMyTransactions,
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: QUERY_KEYS.MY_TRANSACTIONS(page),
+    queryFn: () => getMyTransactions(page),
     enabled: authStatus?.authenticated === true,
   });
 
   const handleRefresh = async () => {
     await refetch();
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
   };
 
   return (
@@ -37,8 +45,8 @@ export function MyHistoryTab() {
                 Your previously queried transactions (requires authentication)
               </CardDescription>
             </div>
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               size="sm"
               onClick={handleRefresh}
               disabled={isLoading || !authStatus?.authenticated}
@@ -61,13 +69,20 @@ export function MyHistoryTab() {
 
       {isLoading && <LoadingSkeleton />}
       {error && <ErrorAlert error={error} />}
-      {myTransactions && myTransactions.length === 0 && (
+      {data && data.data.length === 0 && (
         <Alert>
           <AlertDescription>No transaction history yet</AlertDescription>
         </Alert>
       )}
-      {myTransactions && myTransactions.length > 0 && (
-        <TransactionGrid transactions={myTransactions} />
+      {data && data.data.length > 0 && (
+        <>
+          <TransactionGrid transactions={data.data} />
+          <Pagination
+            pagination={data.pagination}
+            onPageChange={handlePageChange}
+            isLoading={isLoading}
+          />
+        </>
       )}
     </div>
   );

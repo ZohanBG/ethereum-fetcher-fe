@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,15 +8,22 @@ import { QUERY_KEYS } from '@/lib/config';
 import { getAllTransactions } from '@/lib/lime-api';
 import { TransactionGrid } from '@/components/TransactionGrid';
 import { LoadingSkeleton } from '@/components/LoadingSkeleton';
+import { Pagination } from '@/components/Pagination';
 
 export function AllTransactionsTab() {
-  const { data: allTransactions, isLoading, refetch } = useQuery({
-    queryKey: QUERY_KEYS.ALL_TRANSACTIONS,
-    queryFn: getAllTransactions,
+  const [page, setPage] = useState(1);
+
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: QUERY_KEYS.ALL_TRANSACTIONS(page),
+    queryFn: () => getAllTransactions(page),
   });
 
   const handleRefresh = async () => {
     await refetch();
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setPage(newPage);
   };
 
   return (
@@ -29,8 +37,8 @@ export function AllTransactionsTab() {
                 All transactions currently stored in the database
               </CardDescription>
             </div>
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               size="sm"
               onClick={handleRefresh}
               disabled={isLoading}
@@ -43,13 +51,20 @@ export function AllTransactionsTab() {
       </Card>
 
       {isLoading && <LoadingSkeleton />}
-      {allTransactions && allTransactions.length === 0 && (
+      {data && data.data.length === 0 && (
         <Alert>
           <AlertDescription>No transactions in database yet</AlertDescription>
         </Alert>
       )}
-      {allTransactions && allTransactions.length > 0 && (
-        <TransactionGrid transactions={allTransactions} />
+      {data && data.data.length > 0 && (
+        <>
+          <TransactionGrid transactions={data.data} />
+          <Pagination
+            pagination={data.pagination}
+            onPageChange={handlePageChange}
+            isLoading={isLoading}
+          />
+        </>
       )}
     </div>
   );

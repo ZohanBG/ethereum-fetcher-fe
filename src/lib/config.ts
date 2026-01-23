@@ -23,11 +23,11 @@ export const API_CONFIG = {
 
 export const QUERY_KEYS = {
   AUTH_STATUS: ['authStatus'] as const,
-  TRANSACTIONS: (hashes?: string[]) => ['transactions', hashes] as const,
-  MY_TRANSACTIONS: (page: number) => ['myTransactions', page] as const,
-  ALL_TRANSACTIONS: (page: number) => ['allTransactions', page] as const,
-  RLP_TRANSACTIONS: (rlp?: string) => ['rlpTransactions', rlp] as const,
-} as const;
+  TRANSACTIONS: (hashes?: string[]): readonly ['transactions', string[] | undefined] => ['transactions', hashes] as const,
+  MY_TRANSACTIONS: (page: number): readonly ['myTransactions', number] => ['myTransactions', page] as const,
+  ALL_TRANSACTIONS: (page: number): readonly ['allTransactions', number] => ['allTransactions', page] as const,
+  RLP_TRANSACTIONS: (rlp?: string): readonly ['rlpTransactions', string | undefined] => ['rlpTransactions', rlp] as const,
+};
 
 export const PAGINATION_DEFAULTS = {
   PAGE: 1,

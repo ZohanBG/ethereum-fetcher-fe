@@ -25,8 +25,6 @@ export const createSiweAdapter = (queryClient: QueryClient) => createAuthenticat
     }).prepareMessage();
   },
 
-  getMessageBody: ({ message }) => message,
-
   verify: async ({ message, signature }) => {
     try {
       await verifySignature({ message, signature });
@@ -41,6 +39,6 @@ export const createSiweAdapter = (queryClient: QueryClient) => createAuthenticat
   signOut: async () => {
     await signOut();
     await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.AUTH_STATUS });
-    await queryClient.removeQueries({ queryKey: QUERY_KEYS.MY_TRANSACTIONS });
+    await queryClient.removeQueries({ queryKey: [...QUERY_KEYS.MY_TRANSACTIONS(1).slice(0, 1)] });
   },
 });

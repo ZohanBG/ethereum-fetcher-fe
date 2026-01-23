@@ -14,21 +14,21 @@ function App() {
       <main className="container mx-auto px-4 py-8">
         <Tabs defaultValue="search" className="space-y-6">
           <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="search">
-              <Search className="size-4 mr-2" />
-              Search
+            <TabsTrigger value="search" className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3">
+              <Search className="size-4 shrink-0" />
+              <span className="hidden sm:inline">Search</span>
             </TabsTrigger>
-            <TabsTrigger value="my">
-              <History className="size-4 mr-2" />
-              My History
+            <TabsTrigger value="my" className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3">
+              <History className="size-4 shrink-0" />
+              <span className="hidden sm:inline">My History</span>
             </TabsTrigger>
-            <TabsTrigger value="all">
-              <Database className="size-4 mr-2" />
-              All Transactions
+            <TabsTrigger value="all" className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3">
+              <Database className="size-4 shrink-0" />
+              <span className="hidden sm:inline">All Transactions</span>
             </TabsTrigger>
-            <TabsTrigger value="rlp">
-              <Package className="size-4 mr-2" />
-              RLP Decoder
+            <TabsTrigger value="rlp" className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3">
+              <Package className="size-4 shrink-0" />
+              <span className="hidden sm:inline">RLP Decoder</span>
             </TabsTrigger>
           </TabsList>
 
